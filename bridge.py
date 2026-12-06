@@ -422,8 +422,8 @@ def create_news_video(image_path, output_path="news_post.mp4", raw_text=""):
                     print(f"TTS generation failed: {e}")
                     tts_audio = None
 
-        if tts_audio:
-            zoomd = int(float(duration) * 25)
+        has_music = os.path.exists(music_path)
+        if tts_audio and has_music:
             cmd = [
                 'ffmpeg', '-y', '-loop', '1', '-i', image_path,
                 '-stream_loop', '-1', '-i', music_path,
@@ -434,7 +434,16 @@ def create_news_video(image_path, output_path="news_post.mp4", raw_text=""):
                 '-vf', 'scale=1080:1920,format=yuv420p',
                 '-t', duration, output_path
             ]
-        else:
+        elif tts_audio:
+            cmd = [
+                'ffmpeg', '-y', '-loop', '1', '-i', image_path,
+                '-i', tts_audio,
+                '-c:v', 'libx264', '-preset', 'ultrafast', '-threads', '4', '-tune', 'stillimage',
+                '-c:a', 'aac', '-b:a', '128k', '-pix_fmt', 'yuv420p',
+                '-vf', 'scale=1080:1920,format=yuv420p',
+                '-t', duration, output_path
+            ]
+        elif has_music:
             cmd = [
                 'ffmpeg', '-y', '-loop', '1', '-i', image_path,
                 '-stream_loop', '-1', '-i', music_path,
@@ -442,6 +451,14 @@ def create_news_video(image_path, output_path="news_post.mp4", raw_text=""):
                 '-c:a', 'aac', '-b:a', '128k', '-pix_fmt', 'yuv420p',
                 '-vf', "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,format=yuv420p",
                 '-shortest', '-t', '5', output_path
+            ]
+        else:
+            cmd = [
+                'ffmpeg', '-y', '-loop', '1', '-i', image_path,
+                '-c:v', 'libx264', '-preset', 'ultrafast', '-threads', '4', '-tune', 'stillimage',
+                '-pix_fmt', 'yuv420p',
+                '-vf', "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,format=yuv420p",
+                '-t', '5', output_path
             ]
         print(f"  🎥 Running FFmpeg to render video...")
         r = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

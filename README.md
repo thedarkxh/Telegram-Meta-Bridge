@@ -34,8 +34,8 @@
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/social-news-bridge.git
-cd social-news-bridge
+git clone https://github.com/thedarkxh/Telegram-Meta-Bridge.git
+cd Telegram-Meta-Bridge
 
 # Create a virtual environment (recommended)
 python3 -m venv venv
@@ -82,7 +82,7 @@ The bridge will:
 
 ## Customisation
 
-- **Music Query**: Change the background music by replacing the local `chill-fm.mp3` file.
+- **Music Query**: Optional — place a local `chill-fm.mp3` file (ignored by Git) in the project root to embed background music; otherwise reels render with TTS/video only.
 - **Branding**: Edit `clean_and_format_caption` to modify the intro, footer, or hashtags.
 - **Visual Style**: Adjust colors, gradients, or border thickness in `apply_news_template`.
 

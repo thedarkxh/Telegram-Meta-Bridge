@@ -94,15 +94,17 @@ def make_compilations():
             print(f"  🎥 Rendering 15-second video: {output_video}...")
             
             cmd = [
-                'ffmpeg', '-y', 
+                'ffmpeg', '-y',
                 '-framerate', '1/5', # 5 seconds per image
                 '-i', os.path.join(temp_dir, 'img_%d.jpg'),
-                '-stream_loop', '-1', '-i', music_path,
+            ]
+            if os.path.exists(music_path):
+                cmd += ['-stream_loop', '-1', '-i', music_path, '-c:a', 'aac', '-b:a', '128k', '-shortest']
+            cmd += [
                 '-c:v', 'libx264', '-tune', 'stillimage',
-                '-c:a', 'aac', '-b:a', '128k',
                 '-pix_fmt', 'yuv420p',
                 '-vf', 'scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2',
-                '-shortest', '-t', '15', output_video
+                '-t', '15', output_video
             ]
             
             subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
